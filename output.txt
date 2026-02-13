@@ -1,0 +1,28 @@
+// Server test
+predator@Xtreme MINGW64 /f/broken_auth_assignment-main/broken_auth_assignment-main
+$ curl http://localhost:3000
+{"challenge":"Complete the Authentication Flow","instruction":"Complete the authentication flow and obtain a valid access token."}
+
+// Login
+predator@Xtreme MINGW64 /f/broken_auth_assignment-main/broken_auth_assignment-main
+$ curl -X POST http://localhost:3000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"risingaditya91@gmail.com","password":"password123"}'
+{"message":"OTP sent","loginSessionId":"vt1jvf"}
+
+// Verify OTP
+predator@Xtreme MINGW64 /f/broken_auth_assignment-main/broken_auth_assignment-main
+$ curl -c cookies.txt -X POST http://localhost:3000/auth/verify-otp \
+  -H "Content-Type: application/json" \
+  -d '{"loginSessionId":"vt1jvf","otp":"967812"}'
+{"message":"OTP verified","sessionId":"vt1jvf"}
+
+// Get Token
+predator@Xtreme MINGW64 /f/broken_auth_assignment-main/broken_auth_assignment-main
+$ curl -b cookies.txt -X POST http://localhost:3000/auth/token
+{"access_token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InJpc2luZ2FkaXR5YTkxQGdtYWlsLmNvbSIsInNlc3Npb25JZCI6InZ0MWp2ZiIsImlhdCI6MTc3MDk1NjExNSwiZXhwIjoxNzcwOTU3MDE1fQ.iHEhSZ4O7_QL58oPZGO8ypMn5tBZ8Gs4s9w1Rl8tGuY","expires_in":900}
+
+// Protected Route
+predator@Xtreme MINGW64 /f/broken_auth_assignment-main/broken_auth_assignment-main
+$ curl -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InJpc2luZ2FkaXR5YTkxQGdtYWlsLmNvbSIsInNlc3Npb25JZCI6InZ0MWp2ZiIsImlhdCI6MTc3MDk1NjExNSwiZXhwIjoxNzcwOTU3MDE1fQ.iHEhSZ4O7_QL58oPZGO8ypMn5tBZ8Gs4s9w1Rl8tGuY" http://localhost:3000/protected       
+{"message":"Access granted","user":{"email":"risingaditya91@gmail.com","sessionId":"vt1jvf","iat":1770956115,"exp":1770957015},"success_flag":"FLAG-cmlzaW5nYWRpdHlhOTFAZ21haWwuY29tX0NPTVBMRVRFRF9BU1NJR05NRU5U"}
